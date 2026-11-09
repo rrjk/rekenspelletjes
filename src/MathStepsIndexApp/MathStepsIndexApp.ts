@@ -16,6 +16,7 @@ interface SumTypeInfo {
   description: string;
   title: string;
   gamesAvailable: boolean;
+  customIndexCode: string;
 }
 
 interface SumTypeGroupInfo {
@@ -36,36 +37,48 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         description: 'Getalbegrip tot 10',
         title: 'Getalbegrip tot 10',
         gamesAvailable: true,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '3p4',
         description: `Plussommen tot en met 10`,
         title: '3 + 4',
         gamesAvailable: true,
+        customIndexCode:
+          'BCnv27cu5Bh2c0DNArQNDGhZc_LTwDBgG0GAbk4O7p337-WRBhw7tezTr15dwYAg2gCDcdB3dO-_fyyIOnnhl3BhCdaEJ1w',
       },
       {
         id: 'split',
         description: `Splitsen van de getallen tot en met 10`,
         title: 'Splitsen',
         gamesAvailable: true,
+        customIndexCode:
+          'COnw2aenPLuQdsO5Bny9MOzZl3IOm_ogy7kG3L0QMWBQQd3Tvv38siDDh3a9mnXry7kC1B_WHU_1h1O5Bj06s2XkiCQNoJA3QSBxBIHKCQOoJA7QSB5BIHqCQPoJA_QSCBBIIKCQQoJBDQSCJBIIrKDu6d9-_lkQYcO7Xs069eXcgWoNuXLyyZeWVBj06s2XlzQZN-_kgy7NeHDyHBINUEg1oJBsgkG1BIN0Eg3g',
       },
       {
         id: '7m5',
         description: `Minsommen tot en met 10`,
         title: `7 ${operatorToSymbol('minus')} 5`,
         gamesAvailable: true,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '10m2',
         description: `Minsommen met de eerste term 10`,
         title: `10 ${operatorToSymbol('minus')} 2`,
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '6pi10',
         description: `Sommen met aanvullen tot 10 `,
         title: '6 + .. = 10',
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
     ],
   },
@@ -79,42 +92,56 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         description: `Getalbegrip tot 20`,
         title: 'Getal begrip tot 20',
         gamesAvailable: true,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '10p4',
         description: `Plussommem met 10 als eerste term en een getal met één cijfer als tweede term`,
         title: '10 + 4',
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '13p4',
         description: `Plussommen tussen de 10 en de 20`,
         title: '13 + 4',
         gamesAvailable: true,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '17m5',
         description: `Minsommen tussen de 10 en de 20`,
         title: `17 ${operatorToSymbol('minus')} 5`,
         gamesAvailable: true,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '6p8',
         description: `Plussommen tussen de 1 en en 20, waarbij er over het tiental heen gesprongen wordt`,
         title: '6 + 8',
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '16mi10',
         description: `Minsommen tot en met 20, waarbij het antwoord 10 is en de tweede term ingevuld moet worden.`,
         title: `16 ${operatorToSymbol('minus')} ... = 10`,
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
       {
         id: '16m8',
         description: `Minsommen tussen de 1 en en 20, waarbij er over het tiental heen gesprongen wordt`,
         title: `16 ${operatorToSymbol('minus')} 8`,
         gamesAvailable: false,
+        customIndexCode:
+          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
       },
     ],
   },
@@ -214,14 +241,16 @@ export class MathStepsIndexApp extends LitElement {
   }
 
   renderSumType(sumType: SumTypeInfo): HTMLTemplateResult {
+    /* const link = new URL(
+      `./CustomIndex.html?d=${sumType.customIndexCode}`,
+      document.baseURI,
+    );*/
+    const link = new URL(`./SumTypeIndex-${sumType.id}.html`, document.baseURI);
     if (sumType.gamesAvailable) {
       return html`
         <li class="active">
           <math-step-sums-icon
-            .link=${new URL(
-              `../../Rekenspelletjes/SumTypeIndex-${sumType.id}.html`,
-              import.meta.url,
-            )}
+            .link=${link}
             description=${sumType.description}
             title=${sumType.title}
           ></math-step-sums-icon>

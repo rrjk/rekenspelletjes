@@ -16,6 +16,8 @@ export class CustomIndexApp extends GoalCardIndexApp {
     const goalCardInfo = decodeGoalCardInfo(encodedSectionInfoList ?? '');
     this.sections = goalCardInfo.sections;
     this.goalCardTitle = goalCardInfo.title;
+    console.log(`trying to set the document title to ${this.goalCardTitle}`);
+    document.title = this.goalCardTitle;
   }
 
   constructor() {
