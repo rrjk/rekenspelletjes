@@ -241,11 +241,10 @@ export class MathStepsIndexApp extends LitElement {
   }
 
   renderSumType(sumType: SumTypeInfo): HTMLTemplateResult {
-    /* const link = new URL(
+    const link = new URL(
       `./CustomIndex.html?d=${sumType.customIndexCode}`,
       document.baseURI,
-    );*/
-    const link = new URL(`./SumTypeIndex-${sumType.id}.html`, document.baseURI);
+    );
     if (sumType.gamesAvailable) {
       return html`
         <li class="active">
