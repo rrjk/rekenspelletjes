@@ -62,7 +62,7 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         title: `7 ${operatorToSymbol('minus')} 5`,
         gamesAvailable: true,
         customIndexCode:
-          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
+          'A6nv27cu5Bh2c0Dda1MaFlz8tPAMGA1QYDWTg7unffv5ZEGHDu17NOvXl3BgCDiAIOR0Hd0779_LIg6eeGXcGEJ2IQnZAA',
       },
       {
         id: '10m2',
@@ -93,15 +93,14 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         title: 'Getal begrip tot 20',
         gamesAvailable: true,
         customIndexCode:
-          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
+          'BKPl6YdmLLn5aeCDpv6IGTARoWXPy08EwFLdAUt6ApcIClxQFLlAUuaCgNoKA3QUBxBQHKCgOoKA7QUB5BQHoBAOACAdAA',
       },
       {
         id: '10p4',
         description: `Plussommem met 10 als eerste term en een getal met één cijfer als tweede term`,
         title: '10 + 4',
         gamesAvailable: false,
-        customIndexCode:
-          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
+        customIndexCode: '',
       },
       {
         id: '13p4',
@@ -109,7 +108,7 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         title: '13 + 4',
         gamesAvailable: true,
         customIndexCode:
-          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
+          'BGnv27cu5Bh2c0DFmgVoGhjQsuflp4BgwDiDAOScHd0779_LIgw4d2vZp168u4MAQ1QBDWOg7unffv5ZEHTzwy7gwhO5CE7o',
       },
       {
         id: '17m5',
@@ -117,7 +116,7 @@ const sumTypeGroups: SumTypeGroupInfo[] = [
         title: `17 ${operatorToSymbol('minus')} 5`,
         gamesAvailable: true,
         customIndexCode:
-          'BKPl6YdmLLn5aeCDpv6IGLARoWXPy08FwbBtBsG6DgNoOA3QcBxBwHKB4OIHg5QPBtA8G6AoNoCg3QFBxAUHKAoOoCg7QUINBQg6ChCIKEJAIBsA',
+          'A-nv27cu5Bh2c0DFv_fFESTUxoWXPy08AwYDZBgNpODu6d9-_lkQYcO7Xs069eXcGAIbIAhtHQd3Tvv38siDp54ZdwYQnehCd8A',
       },
       {
         id: '6p8',
