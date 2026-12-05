@@ -19,12 +19,15 @@ import {
 } from '../Randomizer';
 
 import { GameLogger } from '../GameLogger';
-import { Decade } from './AdditionSubstractionWithinDecadeGameAppLink';
+
 import {
   getAdditionSubstractionWithinDecadeGameVariant,
   type AdditionSubstractionWithinDecadeGameExtendedVariantInfo,
+  type Decade,
+  type LeftOperandRange,
 } from './AdditionSubstractionWithinDecadeGameVariants';
 import { operatorToSymbol, Operator } from '../Operator';
+import { UnexpectedValueError } from '../UnexpectedValueError';
 
 interface ItemInfo extends ItemInfoInterface {
   nmbr: number;
@@ -46,6 +49,7 @@ export class AdditionSubstractionWithinDecadeGameApp extends AscendingItemsGameA
   private operators: Operator[] = [];
   private gameLogger = new GameLogger('A', '');
   private possibleColors: Color[] = [...legacyBalloonColors];
+  private leftOperandRange: LeftOperandRange = 'all';
   private variantInfo: AdditionSubstractionWithinDecadeGameExtendedVariantInfo | null =
     null;
 
@@ -62,6 +66,7 @@ export class AdditionSubstractionWithinDecadeGameApp extends AscendingItemsGameA
 
     this.decades = extendedVariantInfo.decades;
     this.operators = extendedVariantInfo.operators;
+    this.leftOperandRange = extendedVariantInfo.leftOperandRange;
     this.gameLogger.setMainCode(extendedVariantInfo.mainCode);
     this.gameLogger.setSubCode(variant);
     this.variantInfo = extendedVariantInfo;
@@ -103,6 +108,9 @@ export class AdditionSubstractionWithinDecadeGameApp extends AscendingItemsGameA
       this.gameLogger.setSubCode('a');
     else if (this.operators.length === 1 && this.operators[0] === 'minus')
       this.gameLogger.setSubCode('b');
+
+    //Legacy mode only support all left operands
+    this.leftOperandRange = 'all';
   }
 
   private parseUrl(): void {
@@ -185,6 +193,32 @@ export class AdditionSubstractionWithinDecadeGameApp extends AscendingItemsGameA
     this.gameLogger.logGameOver();
   }
 
+  protected getFirstNumberPlus(decade: Decade) {
+    switch (this.leftOperandRange) {
+      case 'all':
+        return randomIntFromRange(0 + decade, 9 + decade);
+      case 'decadeOnly':
+        return 0 + decade;
+      case 'allButDecade':
+        return randomIntFromRange(1 + decade, 9 + decade);
+      default:
+        throw new UnexpectedValueError(this.leftOperandRange);
+    }
+  }
+
+  protected getFirstNumberMinus(decade: Decade) {
+    switch (this.leftOperandRange) {
+      case 'all':
+        return randomIntFromRange(1 + decade, 10 + decade);
+      case 'decadeOnly':
+        return 10 + decade;
+      case 'allButDecade':
+        return randomIntFromRange(1 + decade, 9 + decade);
+      default:
+        throw new UnexpectedValueError(this.leftOperandRange);
+    }
+  }
+
   protected getRoundInfo(nmbrItems: number): RoundInfo<ExerciseInfo, ItemInfo> {
     console.assert(nmbrItems === 4);
 
@@ -200,14 +234,14 @@ export class AdditionSubstractionWithinDecadeGameApp extends AscendingItemsGameA
     let answer: number;
 
     if (operator === 'plus') {
-      exerciseInfo.firstNumber = randomIntFromRange(0 + decade, 9 + decade);
+      exerciseInfo.firstNumber = this.getFirstNumberPlus(decade);
       exerciseInfo.secondNumber = randomIntFromRange(
         0,
         10 - (exerciseInfo.firstNumber - decade),
       );
       answer = exerciseInfo.firstNumber + exerciseInfo.secondNumber;
     } else if (operator === 'minus') {
-      exerciseInfo.firstNumber = randomIntFromRange(1 + decade, 10 + decade);
+      exerciseInfo.firstNumber = this.getFirstNumberMinus(decade);
       exerciseInfo.secondNumber = randomIntFromRange(
         0,
         exerciseInfo.firstNumber - decade,
