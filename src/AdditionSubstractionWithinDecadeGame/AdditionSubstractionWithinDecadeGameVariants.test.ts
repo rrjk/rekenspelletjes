@@ -7,7 +7,19 @@ import {
 test('additionSubstractionWithinDecadeGameVariants has expected keys', () => {
   expect(
     Object.keys(additionSubstractionWithinDecadeGameVariants),
-  ).toStrictEqual(['aa', 'ab', 'ac', 'ba', 'bb', 'bc', 'ca', 'cb', 'cc']);
+  ).toStrictEqual([
+    'aa',
+    'ab',
+    'ac',
+    'ba',
+    'bb',
+    'bc',
+    'ca',
+    'cb',
+    'cc',
+    'da',
+    'db',
+  ]);
 });
 
 test('getAdditionSubstractionWithinDecadeGameVariant for aa', () => {
