@@ -9,12 +9,28 @@ export type Sum = {
   operator: Operator;
 };
 
+/** A units (singles) digit */
+export type UnitsDigit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
 /** Parameters for addition and substraction sums
  */
 export type SumRangeParameters = {
   leftRange: NumberRange;
   rightRange: NumberRange;
   answerRange: NumberRange;
+  /**
+   * Optional. When supplied, the left operand must end in one of these
+   * units digits. Within leftRange, all other numbers are excluded.
+   *
+   * Examples:
+   *
+   *   [0]    -> whole tenfolds: 0, 10, 20, ...
+   *   [2, 4] -> 2, 4, 12, 14, 22, 24, ...
+   *   [0, 5] -> 0, 5, 10, 15, ...
+   *
+   * Order and duplicates do not matter. Assumes non-negative left operands.
+   */
+  allowedLeftUnits?: readonly UnitsDigit[];
 };
 
 export type AdditionSubstractionSumParameters = SumRangeParameters & {
@@ -23,6 +39,21 @@ export type AdditionSubstractionSumParameters = SumRangeParameters & {
 };
 
 type SumRule = {
+  /**
+   * Human readable name of the rule, used in error messages.
+   */
+  name: string;
+
+  /**
+   * Whether a left operand with the given units digit can ever have
+   * a valid right operand, ignoring all ranges.
+   *
+   * This must be consistent with isValid: it is true exactly when
+   * isValid(left, right) holds for at least one right operand.
+   * All rules currently depend on the units digits only.
+   */
+  canHaveValidRight(leftUnits: number): boolean;
+
   /**
    * The simple definition of the educational rule.
    *
@@ -88,9 +119,17 @@ function randomArithmeticSum(
   operation: ArithmeticOperation,
   rule: SumRule,
 ): Sum {
+  assertAllowedLeftUnitsUsable(
+    sumParameters.leftRange,
+    sumParameters.allowedLeftUnits,
+    rule,
+  );
+
   /*
    * cumulativeCounts[i] contains the total number of valid
    * sums for all left operands up to and including leftRange.min + i.
+   *
+   * Left operands that are not allowed simply have a count of 0.
    */
   const cumulativeCounts: number[] = [];
 
@@ -101,11 +140,20 @@ function randomArithmeticSum(
     left <= sumParameters.leftRange.max;
     left++
   ) {
-    const possibleRights = operation.getRightRange(
+    const leftIsAllowed = isAllowedLeftOperand(
       left,
-      sumParameters.rightRange,
-      sumParameters.answerRange,
+      sumParameters.allowedLeftUnits,
     );
+
+    let possibleRights: NumberRange | null = null;
+
+    if (leftIsAllowed) {
+      possibleRights = operation.getRightRange(
+        left,
+        sumParameters.rightRange,
+        sumParameters.answerRange,
+      );
+    }
 
     const count =
       possibleRights === null ? 0 : rule.countValidRights(left, possibleRights);
@@ -115,7 +163,14 @@ function randomArithmeticSum(
   }
 
   if (totalValid === 0) {
-    throw new Error('No valid sum exists for the given ranges and rule.');
+    let message = 'No valid sum exists for the given ranges and rule';
+
+    if (sumParameters.allowedLeftUnits !== undefined) {
+      const digits = describeUnits(sumParameters.allowedLeftUnits);
+      message += ` and allowed left units digit(s) ${digits}`;
+    }
+
+    throw new RangeError(`${message}.`);
   }
 
   /*
@@ -255,6 +310,14 @@ const addition: ArithmeticOperation = {
  *   40 - 5   -> valid
  */
 export const minusSumWithoutSplit: SumRule = {
+  name: 'Minus sums without split',
+
+  // Any left operand can be combined with some right operand (e.g. units 0),
+  // so the leftUnits parameter of the SumRule signature is not needed here.
+  canHaveValidRight() {
+    return true;
+  },
+
   isValid(left, right) {
     const leftUnits = left % 10;
     const rightUnits = right % 10;
@@ -312,6 +375,14 @@ export const minusSumWithoutSplit: SumRule = {
  *   40 - 5   -> invalid
  */
 export const minusSumWithSplit: SumRule = {
+  name: 'Minus sums with split',
+
+  canHaveValidRight(leftUnits) {
+    // Needs a units digit to borrow from (not 0),
+    // and a right units digit that is larger (so not 9).
+    return leftUnits !== 0 && leftUnits < 9;
+  },
+
   isValid(left, right) {
     const leftUnits = left % 10;
     const rightUnits = right % 10;
@@ -364,6 +435,14 @@ export const minusSumWithSplit: SumRule = {
  *   35 + 17 -> 5 + 7 = 12 -> invalid
  */
 export const plusSumWithoutSplit: SumRule = {
+  name: 'Plus sums without split',
+
+  // Any left operand can be combined with some right operand (e.g. units 0),
+  // so the leftUnits parameter of the SumRule signature is not needed here.
+  canHaveValidRight() {
+    return true;
+  },
+
   isValid(left, right) {
     return (left % 10) + (right % 10) <= 10;
   },
@@ -398,6 +477,14 @@ export const plusSumWithoutSplit: SumRule = {
  *   35 + 12 -> 5 + 2 = 7  -> invalid
  */
 export const plusSumWithSplit: SumRule = {
+  name: 'Plus sums with split',
+
+  canHaveValidRight(leftUnits) {
+    // The right units digit is at most 9, so the units
+    // must be able to sum to more than 10.
+    return leftUnits >= 2;
+  },
+
   isValid(left, right) {
     return (left % 10) + (right % 10) > 10;
   },
@@ -465,6 +552,103 @@ export function randomAdditionSubstractionSum(
     }
   } else {
     throw new UnexpectedValueError(sumParameters.operator);
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Left operand units restriction helpers
+ * ---------------------------------------------------------------------- */
+
+/** Sorted, de-duplicated, comma separated list of units digits. */
+function describeUnits(units: readonly number[]): string {
+  return [...new Set(units)].sort((a, b) => a - b).join(', ');
+}
+
+/**
+ * Tells whether a left operand is allowed by the units digit restriction.
+ *
+ * Without a restriction every left operand is allowed.
+ */
+function isAllowedLeftOperand(
+  left: number,
+  allowedLeftUnits: readonly UnitsDigit[] | undefined,
+): boolean {
+  if (allowedLeftUnits === undefined) {
+    return true;
+  }
+
+  return allowedLeftUnits.includes((left % 10) as UnitsDigit);
+}
+
+/**
+ * Validates the units digit restriction. Call this once, before generating.
+ *
+ * Fails early, with a clear explanation, if the restriction makes it
+ * impossible to ever create a sum:
+ *
+ *  - the list is empty or contains something that is not a digit 0-9
+ *  - no number in the left range ends in an allowed digit
+ *  - none of the digits that do occur can have a valid right operand
+ *    for the rule (e.g. a split is required, but only whole tenfolds
+ *    are allowed)
+ *
+ * Sums that are impossible because of the right or answer ranges are
+ * still reported by the generic 'No valid sum exists' error.
+ */
+function assertAllowedLeftUnitsUsable(
+  leftRange: NumberRange,
+  allowedLeftUnits: readonly UnitsDigit[] | undefined,
+  rule: SumRule,
+): void {
+  if (allowedLeftUnits === undefined) {
+    return;
+  }
+
+  if (allowedLeftUnits.length === 0) {
+    throw new RangeError(
+      'AllowedLeftUnits must contain at least one units digit.',
+    );
+  }
+
+  for (const units of allowedLeftUnits) {
+    if (!Number.isInteger(units) || units < 0 || units > 9) {
+      throw new RangeError(
+        `AllowedLeftUnits may only contain the digits 0-9, but contained ${units}.`,
+      );
+    }
+  }
+
+  /*
+   * The units digits cycle every 10 numbers, so looking at the first
+   * 10 numbers of the range finds every digit that occurs in it.
+   */
+  const reachable = new Set<number>();
+
+  for (
+    let left = leftRange.min;
+    left <= leftRange.max && left < leftRange.min + 10;
+    left++
+  ) {
+    if (isAllowedLeftOperand(left, allowedLeftUnits)) {
+      reachable.add(left % 10);
+    }
+  }
+
+  if (reachable.size === 0) {
+    throw new RangeError(
+      `The left range ${leftRange.min}-${leftRange.max} contains no number ` +
+        `ending in an allowed units digit (${describeUnits(allowedLeftUnits)}).`,
+    );
+  }
+
+  if (![...reachable].some(units => rule.canHaveValidRight(units))) {
+    throw new RangeError(
+      `A '${rule.name}' sum cannot be created with these allowed left units ` +
+        `digits in left range ${leftRange.min}-${leftRange.max}: the allowed ` +
+        `left operands all end in the units digit(s) ` +
+        `${describeUnits([...reachable])}, and none of those can have a ` +
+        `valid right operand for this rule.`,
+    );
   }
 }
 
