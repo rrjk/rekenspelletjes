@@ -1,4 +1,3 @@
-/* eslint-disable lit/quoted-expressions */
 import { html, css, svg } from 'lit';
 import type {
   CSSResultArray,
