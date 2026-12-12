@@ -1,3 +1,4 @@
+/* eslint-disable lit/quoted-expressions */
 import { html, css, svg } from 'lit';
 import type {
   CSSResultArray,
@@ -20,22 +21,27 @@ export type BarPart = 'numerator' | 'denumerator';
 
 /**
  * Shows a fraction with a fraction bar, with the numerator and/or
- * denumerator to be filled in digit by digit. Pure display: the parent owns
+ * denumerator to be filled in digit by digit, or with neither (fillIn =
+ * 'none') to show a given fraction. Pure display: the parent owns
  * the visible digit counts and checks keys against fraction.numerator and
  * fraction.denumerator (exact comparison, not Fraction.equal).
  */
 @customElement('fraction-bar-widget')
 export class FractionBarWidget extends FractionWidgetBase {
   /** Space between a box and the bar in SVG coordinates */
-  static barGap = 10;
+  static barGap = 6;
   /** Thickness of the fraction bar in SVG coordinates */
-  static barThickness = 8;
+  static barThickness = 5;
   /** How far the bar extends beyond the widest box in SVG coordinates */
-  static barOverhang = 20;
+  static barOverhang = 10;
 
-  /** Which parts the player fills in. The other part is printed completely */
+  /**
+   * Which parts the player fills in. A part that is not filled in is given
+   * and printed completely, as plain text. 'none' means that both parts are
+   * given, so there is nothing to fill in (and activeField must be 'none').
+   */
   @property()
-  accessor fillIn: 'numerator' | 'denumerator' | 'both' = 'both';
+  accessor fillIn: 'numerator' | 'denumerator' | 'both' | 'none' = 'both';
 
   /** The single box being typed in. Must be part of fillIn, else RangeError */
   @property()
@@ -147,7 +153,7 @@ export class FractionBarWidget extends FractionWidgetBase {
       );
     }
 
-    const { numerator, denominator: denumerator } = this.fraction;
+    const { numerator, denominator } = this.fraction;
     const margin = FractionWidgetBase.viewBoxMargin;
     const boxHeight = FractionWidgetBase.boxHeight;
 
@@ -164,7 +170,7 @@ export class FractionBarWidget extends FractionWidgetBase {
       digitsToUse('numerator', numerator, this.minDigitsNumerator),
     );
     const denumeratorBoxWidth = boxWidthFor(
-      digitsToUse('denumerator', denumerator, this.minDigitsDenumerator),
+      digitsToUse('denumerator', denominator, this.minDigitsDenumerator),
     );
 
     const widest = Math.max(numeratorBoxWidth, denumeratorBoxWidth);
@@ -201,7 +207,7 @@ export class FractionBarWidget extends FractionWidgetBase {
       />
       ${this.renderPart(
         'denumerator',
-        denumerator,
+        denominator,
         this.visibleDigitsDenumerator,
         centerX,
         denumeratorY,
