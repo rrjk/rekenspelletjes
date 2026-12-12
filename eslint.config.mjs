@@ -12,7 +12,7 @@ export default defineConfig([
   {
     ignores: ['.lintstagedrc.cjs'],
   },
-  globalIgnores(['dist/*', 'node_modules/*']),
+  globalIgnores(['dist/*', 'node_modules/*', '.claude/**']),
   importX.flatConfigs.recommended,
   importX.flatConfigs.typescript,
   {
