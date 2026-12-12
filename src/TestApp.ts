@@ -1,47 +1,64 @@
 import { html, css, LitElement } from 'lit';
 import type { CSSResultArray, HTMLTemplateResult } from 'lit';
 
-import { customElement, state } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
 
-import './GoalCardIndexApp/EditableGoalCardSection';
-import { SectionInfo } from './GoalCardIndexApp/SectionInfoType';
+import './FractionBarWidget';
+import './FractionNumberWidget';
+
+import { Fraction } from './Fraction';
+import { type Key } from './NumericKeyboard';
+import './NumericKeyboard';
 
 @customElement('test-app')
 export class TestApp extends LitElement {
-  @state()
-  accessor sectionInfo: SectionInfo = {
-    title: 'TestTitel',
-    rows: [
-      {
-        entries: [{ game: 'A', variant: 'aa', timeCode: 'a' }],
-      },
-      {
-        entries: [{ game: 'B', variant: 'aa', timeCode: 'a' }],
-      },
-      {
-        entries: [{ game: 'C', variant: 'aa', timeCode: 'a' }],
-      },
-    ],
-  };
-
   static get styles(): CSSResultArray {
-    return [css``];
-  }
-
-  onSectionChanged(updatedSection: SectionInfo) {
-    this.sectionInfo = updatedSection;
+    return [
+      css`
+        fraction-bar-widget,
+        fraction-number-widget {
+          height: 200px;
+        }
+        numeric-keyboard {
+          height: 500px;
+        }
+      `,
+    ];
   }
 
   protected renderTest(): HTMLTemplateResult {
+    const f: Fraction = new Fraction(1, 3);
+    // lit-plugin falsely flags .fraction to be of the incorrect type, cli works Ok.
     return html`
-      <editable-goalcard-section
-        .section=${this.sectionInfo}
-        @section-changed=${(e: CustomEvent<SectionInfo>) =>
-          this.onSectionChanged(e.detail)}
-        @section-deleted=${() => {
-          console.warn('section-deleted');
-        }}
-      ></editable-goalcard-section>
+      <fraction-bar-widget
+        .fraction=${f}
+        fillIn="denumerator"
+        activeField="denumerator"
+        visibleDigitsNumerator="1"
+        visibleDigitsDenumerator="2"
+        minDigitsNumerator="1"
+        minDigitsDenumerator="1"
+      >
+      </fraction-bar-widget>
+
+      <fraction-number-widget
+        .fraction=${f}
+        fillIn="answer"
+        representation="percentage"
+        decimalSeparator=","
+        ?active=${true}
+        visibleDigits="3"
+        ?separatorVisible=${true}
+        maxDecimalDigits="2"
+        integerSlots="2"
+        decimalSlots="2"
+      ></fraction-number-widget>
+
+      <numeric-keyboard
+        showDecimalSeparator
+        .disabledKeys=${[2, 5] as const}
+        @key-entered=${(event: CustomEvent<Key>) => console.log(event.detail)}
+      ></numeric-keyboard>
     `;
   }
 
