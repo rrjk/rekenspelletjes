@@ -59,6 +59,131 @@ export function determineRequiredDigit(
   return nextDigit;
 }
 
+/**
+ * Number of digits in a scaled number, split in the part before and after
+ * the decimal separator. A scaled number is an integer that has to be divided
+ * by 10^scaleExponent, e.g. 5 with scaleExponent 2 is 0,05. Leading zeros are
+ * counted, so the integer part always has at least one digit.
+ *
+ * @param scaledValue - The scaled value, an integer >= 0.
+ * @param scaleExponent - The power of ten the number is scaled with
+ * (1 = tenths, 2 = hundredths, etc.).
+ * @returns The number of integer digits and decimal digits. The decimal digits
+ * are equal to scaleExponent.
+ */
+export function digitsInScaledNumber(
+  scaledValue: number,
+  scaleExponent: number,
+): { integerDigits: number; decimalDigits: number } {
+  const total = Math.max(numberDigitsInNumber(scaledValue), scaleExponent + 1);
+  return { integerDigits: total - scaleExponent, decimalDigits: scaleExponent };
+}
+
+/**
+ * Get one digit of a scaled number, counted from the left over all digits
+ * (the decimal separator is not counted). Leading zeros are digits too.
+ *
+ * @example
+ * // scaledValue 5, scaleExponent 2 is 0,05: index 0 and 1 give 0, index 2 gives 5
+ *
+ * @param scaledValue - The scaled value, an integer >= 0.
+ * @param scaleExponent - The power of ten the number is scaled with.
+ * @param index - Index of the digit, 0 being the leftmost digit.
+ * @returns The digit.
+ * @throws {RangeError} If index is outside the digits of the number.
+ */
+export function scaledDigitAt(
+  scaledValue: number,
+  scaleExponent: number,
+  index: number,
+): number {
+  const { integerDigits, decimalDigits } = digitsInScaledNumber(
+    scaledValue,
+    scaleExponent,
+  );
+  const total = integerDigits + decimalDigits;
+  if (index < 0 || index >= total) {
+    throw new RangeError(`index ${index} is outside the ${total} digits`);
+  }
+  return Math.floor(scaledValue / 10 ** (total - 1 - index)) % 10;
+}
+
+/**
+ * Like {@link determineRequiredDigit}, but for a scaled number that is typed
+ * digit by digit including the decimal separator. Instead of the partial
+ * number typed so far, it takes the number of digits typed, because a
+ * partial number would lose leading zeros (0,05).
+ *
+ * @param scaledValue - The scaled value of the final number.
+ * @param scaleExponent - The power of ten the number is scaled with.
+ * @param visibleDigits - Number of digits typed so far, the separator not counted.
+ * @param separatorVisible - Has the decimal separator been typed.
+ * @returns The next digit, or 'separator' if the decimal separator is next.
+ * @throws {Error} If the number is already complete, as in determineRequiredDigit.
+ */
+export function determineRequiredDigitOrDecimalSeparator(
+  scaledValue: number,
+  scaleExponent: number,
+  visibleDigits: number,
+  separatorVisible: boolean,
+): number | 'separator' {
+  const { integerDigits, decimalDigits } = digitsInScaledNumber(
+    scaledValue,
+    scaleExponent,
+  );
+  if (visibleDigits < integerDigits) {
+    return scaledDigitAt(scaledValue, scaleExponent, visibleDigits);
+  }
+  if (decimalDigits > 0 && !separatorVisible) return 'separator';
+  if (visibleDigits < integerDigits + decimalDigits) {
+    return scaledDigitAt(scaledValue, scaleExponent, visibleDigits);
+  }
+  throw new Error(
+    `scaledValue ${scaledValue} (scaleExponent ${scaleExponent}) is already complete in determineRequiredDigitOrDecimalSeparator`,
+  );
+}
+
+/**
+ * Like {@link numberWithActiveDigits}, but for a scaled number with a decimal
+ * separator. Gives the visible part of the number, e.g. "0,0". Impossible
+ * combinations are clamped instead of throwing: the separator is only shown
+ * once all integer digits are visible, and decimal digits only once the
+ * separator is shown.
+ *
+ * @param scaledValue - The scaled value, an integer >= 0 (e.g. 5 for 0,05).
+ * @param scaleExponent - The power of ten the number is scaled with (e.g. 2 for 0,05).
+ * @param visibleDigits - Number of digits to show, the separator not counted.
+ * @param separatorVisible - Show the separator (only if scaleExponent > 0).
+ * @param separator - The decimal separator to use, e.g. "," or ".".
+ * @returns The visible text.
+ */
+export function numberWithActiveDigitsAndDecimalSeparator(
+  scaledValue: number,
+  scaleExponent: number,
+  visibleDigits: number,
+  separatorVisible: boolean,
+  separator: string,
+): string {
+  const { integerDigits, decimalDigits } = digitsInScaledNumber(
+    scaledValue,
+    scaleExponent,
+  );
+  const activeInteger = Math.min(Math.max(visibleDigits, 0), integerDigits);
+  const integerPart = Math.floor(scaledValue / 10 ** scaleExponent);
+  let ret = numberWithActiveDigits(integerPart, activeInteger);
+
+  const separatorShown =
+    separatorVisible && decimalDigits > 0 && activeInteger === integerDigits;
+  if (!separatorShown) return ret;
+  ret += separator;
+
+  const activeDecimals = Math.min(visibleDigits - integerDigits, decimalDigits);
+  for (let i = 0; i < activeDecimals; i++) {
+    ret += scaledDigitAt(scaledValue, scaleExponent, integerDigits + i);
+  }
+  return ret;
+}
+
 export function gcd(a: number, b: number): number {
   if (b === 0) return a;
   return gcd(b, a % b);
@@ -125,4 +250,16 @@ export function splitInContiguousRanges(numbers: number[]): [number, number][] {
   ranges.push([rangeStart, rangeEnd]);
 
   return ranges;
+}
+
+/**
+ * Limit a value to a range.
+ *
+ * @param value - The value to limit.
+ * @param min - The lowest allowed value.
+ * @param max - The highest allowed value.
+ * @returns value, or min or max if value is outside the range.
+ */
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
 }

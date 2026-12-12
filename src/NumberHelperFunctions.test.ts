@@ -1,6 +1,11 @@
 import {
+  clamp,
+  determineRequiredDigitOrDecimalSeparator,
+  digitsInScaledNumber,
   numberDigitsInNumber,
   numberWithActiveDigits,
+  numberWithActiveDigitsAndDecimalSeparator,
+  scaledDigitAt,
   splitInContiguousRanges,
   splitInDigits,
 } from './NumberHelperFunctions';
@@ -105,4 +110,222 @@ test('Split in contiguous ranges - multiple numbers, mixed', () => {
     [5, 6],
     [8, 8],
   ]);
+});
+
+test('Clamp - value inside the range', () => {
+  expect(clamp(2, 0, 3)).toBe(2);
+});
+
+test('Clamp - value on the boundaries', () => {
+  expect(clamp(0, 0, 3)).toBe(0);
+  expect(clamp(3, 0, 3)).toBe(3);
+});
+
+test('Clamp - value below the range', () => {
+  expect(clamp(-1, 0, 3)).toBe(0);
+});
+
+test('Clamp - value above the range', () => {
+  expect(clamp(5, 0, 3)).toBe(3);
+});
+
+test('Digits in scaled number - no decimals', () => {
+  expect(digitsInScaledNumber(125, 0)).toEqual({
+    integerDigits: 3,
+    decimalDigits: 0,
+  });
+});
+
+test('Digits in scaled number - zero without decimals', () => {
+  expect(digitsInScaledNumber(0, 0)).toEqual({
+    integerDigits: 1,
+    decimalDigits: 0,
+  });
+});
+
+test('Digits in scaled number - integer part and decimals', () => {
+  expect(digitsInScaledNumber(1234, 2)).toEqual({
+    integerDigits: 2,
+    decimalDigits: 2,
+  });
+});
+
+test('Digits in scaled number - 0,333', () => {
+  expect(digitsInScaledNumber(333, 3)).toEqual({
+    integerDigits: 1,
+    decimalDigits: 3,
+  });
+});
+
+test('Digits in scaled number - leading zero in integer part (0,5)', () => {
+  expect(digitsInScaledNumber(5, 1)).toEqual({
+    integerDigits: 1,
+    decimalDigits: 1,
+  });
+});
+
+test('Digits in scaled number - leading zeros after the separator (0,05)', () => {
+  expect(digitsInScaledNumber(5, 2)).toEqual({
+    integerDigits: 1,
+    decimalDigits: 2,
+  });
+});
+
+test('Scaled digit at - all digits of 0,05', () => {
+  expect([0, 1, 2].map(i => scaledDigitAt(5, 2, i))).toEqual([0, 0, 5]);
+});
+
+test('Scaled digit at - all digits of 12,5', () => {
+  expect([0, 1, 2].map(i => scaledDigitAt(125, 1, i))).toEqual([1, 2, 5]);
+});
+
+test('Scaled digit at - trailing zeros of an integer', () => {
+  expect([0, 1].map(i => scaledDigitAt(50, 0, i))).toEqual([5, 0]);
+});
+
+test('Scaled digit at - zero', () => {
+  expect(scaledDigitAt(0, 0, 0)).toBe(0);
+});
+
+test('Scaled digit at - index too large', () => {
+  expect(() => scaledDigitAt(5, 2, 3)).toThrow(RangeError);
+});
+
+test('Scaled digit at - negative index', () => {
+  expect(() => scaledDigitAt(5, 2, -1)).toThrow(RangeError);
+});
+
+test('Required digit or separator - first digit', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(333, 3, 0, false)).toBe(0);
+});
+
+test('Required digit or separator - separator after integer digits', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(333, 3, 1, false)).toBe(
+    'separator',
+  );
+});
+
+test('Required digit or separator - first decimal', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(333, 3, 1, true)).toBe(3);
+});
+
+test('Required digit or separator - leading zero after the separator', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(5, 2, 1, true)).toBe(0);
+  expect(determineRequiredDigitOrDecimalSeparator(5, 2, 2, true)).toBe(5);
+});
+
+test('Required digit or separator - last decimal', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(333, 3, 3, true)).toBe(3);
+});
+
+test('Required digit or separator - multiple integer digits', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(125, 1, 0, false)).toBe(1);
+  expect(determineRequiredDigitOrDecimalSeparator(125, 1, 1, false)).toBe(2);
+  expect(determineRequiredDigitOrDecimalSeparator(125, 1, 2, false)).toBe(
+    'separator',
+  );
+});
+
+test('Required digit or separator - no decimals, no separator', () => {
+  expect(determineRequiredDigitOrDecimalSeparator(50, 0, 0, false)).toBe(5);
+  expect(determineRequiredDigitOrDecimalSeparator(50, 0, 1, false)).toBe(0);
+});
+
+test('Required digit or separator - complete with decimals', () => {
+  expect(() =>
+    determineRequiredDigitOrDecimalSeparator(333, 3, 4, true),
+  ).toThrow();
+});
+
+test('Required digit or separator - complete without decimals', () => {
+  expect(() =>
+    determineRequiredDigitOrDecimalSeparator(50, 0, 2, false),
+  ).toThrow();
+});
+
+test('Number with active digits and separator - nothing visible', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(333, 3, 0, false, ',')).toBe(
+    '',
+  );
+});
+
+test('Number with active digits and separator - integer digits only', () => {
+  expect(
+    numberWithActiveDigitsAndDecimalSeparator(1234, 2, 1, false, ','),
+  ).toBe('1');
+});
+
+test('Number with active digits and separator - all integer digits, separator hidden', () => {
+  expect(
+    numberWithActiveDigitsAndDecimalSeparator(1234, 2, 2, false, ','),
+  ).toBe('12');
+});
+
+test('Number with active digits and separator - separator visible, no decimals yet', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(1234, 2, 2, true, ',')).toBe(
+    '12,',
+  );
+});
+
+test('Number with active digits and separator - some decimals', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(1234, 2, 3, true, ',')).toBe(
+    '12,3',
+  );
+});
+
+test('Number with active digits and separator - all digits', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(1234, 2, 4, true, ',')).toBe(
+    '12,34',
+  );
+});
+
+test('Number with active digits and separator - point as separator', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(333, 3, 4, true, '.')).toBe(
+    '0.333',
+  );
+});
+
+test('Number with active digits and separator - leading zeros after the separator', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(5, 2, 2, true, ',')).toBe(
+    '0,0',
+  );
+  expect(numberWithActiveDigitsAndDecimalSeparator(5, 2, 3, true, ',')).toBe(
+    '0,05',
+  );
+});
+
+test('Number with active digits and separator - no decimals, separator never shown', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(50, 0, 2, true, ',')).toBe(
+    '50',
+  );
+});
+
+test('Number with active digits and separator - zero', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(0, 0, 1, false, ',')).toBe(
+    '0',
+  );
+});
+
+test('Number with active digits and separator - more digits than available is clamped', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(5, 2, 9, true, ',')).toBe(
+    '0,05',
+  );
+});
+
+test('Number with active digits and separator - negative digits is clamped', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(5, 2, -1, true, ',')).toBe(
+    '',
+  );
+});
+
+test('Number with active digits and separator - separator not shown before all integer digits', () => {
+  expect(numberWithActiveDigitsAndDecimalSeparator(1234, 2, 1, true, ',')).toBe(
+    '1',
+  );
+});
+
+test('Number with active digits and separator - more digits than integer digits while separator hidden', () => {
+  expect(
+    numberWithActiveDigitsAndDecimalSeparator(1234, 2, 4, false, ','),
+  ).toBe('12');
 });

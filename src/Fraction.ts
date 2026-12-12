@@ -9,21 +9,32 @@ export type FractionRepresentation =
 
 export class Fraction {
   numerator: number;
-  denumerator: number;
+  denominator: number;
 
   constructor(numerator?: number, denumerator?: number) {
     this.numerator = numerator === undefined ? 1 : numerator;
-    this.denumerator = denumerator === undefined ? 1 : denumerator;
+    this.denominator = denumerator === undefined ? 1 : denumerator;
   }
 
   get value() {
-    const _gcd = gcd(this.numerator, this.denumerator);
-    return `${this.numerator / _gcd}/${this.denumerator / _gcd}`;
+    const _gcd = gcd(this.numerator, this.denominator);
+    return `${this.numerator / _gcd}/${this.denominator / _gcd}`;
   }
 
   equal(fraction: Fraction) {
     return this.value === fraction.value;
   }
+}
+
+/**
+ * Convert the `fraction` attribute (JSON) to a Fraction.
+ *
+ * @param value - The attribute value, or null if the attribute is absent.
+ * @returns The parsed fraction, or 3/4 if there is no attribute.
+ */
+export function convertFractionAttribute(value: string | null): Fraction {
+  if (value !== null) return JSON.parse(value) as Fraction;
+  return new Fraction(3, 4);
 }
 
 export class FractionAndRepresentation {
@@ -46,7 +57,7 @@ export class FractionAndRepresentation {
       this.representation !== f.representation
     )
       return (
-        this.fraction.denumerator === f.fraction.denumerator &&
+        this.fraction.denominator === f.fraction.denominator &&
         this.fraction.numerator === f.fraction.numerator
       );
     return this.fraction.value === f.fraction.value;
