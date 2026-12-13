@@ -58,6 +58,7 @@ export class FractionRepresentationsGameIcon extends LitElement {
         justify-self: center;
         align-self: center;
         line-height: 0.2;
+        color: var(--front-color, black);
       }
 
       fraction-bar-widget,
@@ -73,10 +74,13 @@ export class FractionRepresentationsGameIcon extends LitElement {
     const colorInfo = getColorInfo(variantInfo.iconColor);
 
     return html`
-      <div
-        class="iconContainer"
-        style="--fill-color: ${colorInfo.mainColorCode}"
-      >
+      <style>
+        :host {
+          --fill-color: ${colorInfo.mainColorCode};
+          --front-color: ${colorInfo.fontColor};
+        }
+      </style>
+      <div class="iconContainer">
         <div class="iconContent">${this.renderIconContent(variantInfo)}</div>
       </div>
     `;

@@ -52,7 +52,7 @@ export class FractionBarWidget extends FractionWidgetBase {
 
   /** Digits of the expected denumerator visible (ignored if not in fillIn) */
   @property({ type: Number })
-  accessor visibleDigitsDenumerator = 0;
+  accessor visibleDigitsDenominator = 0;
 
   /** Minimal digit slots in the numerator box. -1 = from the fraction, otherwise max(actual, min) */
   @property({ type: Number })
@@ -60,7 +60,7 @@ export class FractionBarWidget extends FractionWidgetBase {
 
   /** Minimal digit slots in the denumerator box. -1 = from the fraction, otherwise max(actual, min) */
   @property({ type: Number })
-  accessor minDigitsDenumerator = -1;
+  accessor minDigitsDenominator = -1;
 
   /** Styles of the base class plus bar specific styles */
   static get styles(): CSSResultArray {
@@ -69,10 +69,11 @@ export class FractionBarWidget extends FractionWidgetBase {
       css`
         text {
           text-anchor: middle;
+          fill: var(--front-color, black);
         }
 
         line.fractionBar {
-          stroke: black;
+          stroke: var(--front-color, black);
         }
       `,
     ];
@@ -169,7 +170,7 @@ export class FractionBarWidget extends FractionWidgetBase {
       digitsToUse('numerator', numerator, this.minDigitsNumerator),
     );
     const denumeratorBoxWidth = boxWidthFor(
-      digitsToUse('denumerator', denominator, this.minDigitsDenumerator),
+      digitsToUse('denumerator', denominator, this.minDigitsDenominator),
     );
 
     const widest = Math.max(numeratorBoxWidth, denumeratorBoxWidth);
@@ -207,7 +208,7 @@ export class FractionBarWidget extends FractionWidgetBase {
       ${this.renderPart(
         'denumerator',
         denominator,
-        this.visibleDigitsDenumerator,
+        this.visibleDigitsDenominator,
         centerX,
         denumeratorY,
         denumeratorBoxWidth,

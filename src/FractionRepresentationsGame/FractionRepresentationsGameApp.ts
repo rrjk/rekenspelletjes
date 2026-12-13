@@ -10,7 +10,7 @@ import {
   expectedNumberAnswer,
   isComplete,
 } from '../FractionAnswer';
-import { splitInDigits } from '../NumberHelperFunctions';
+import { numberDigitsInNumber, splitInDigits } from '../NumberHelperFunctions';
 import type {
   DecimalSeparator,
   NumberAnswer,
@@ -304,6 +304,7 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
       representation=${numberRepresentation}
       decimalSeparator=${decimalSeparator}
       maxDecimalDigits=${maxDecimalDigits(numberRepresentation)}
+      decimalSlots=${maxDecimalDigits(numberRepresentation)}
       fillIn=${isTarget ? 'answer' : 'none'}
       ?active=${isTarget && this.playing}
       .visibleDigits=${isTarget ? this.numberProgress.visibleDigits : 0}
@@ -321,6 +322,9 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
   private renderFractionRepresentation(isTarget: boolean, fraction: Fraction) {
     const displayedFraction = isTarget ? fraction.simplify() : fraction;
     const isAnswer = isTarget;
+    const highesetDenominator = Math.max(...this.variantInfo.denominators);
+    const minDigitsDenominator = numberDigitsInNumber(highesetDenominator);
+    const minDigitsNumerator = numberDigitsInNumber(highesetDenominator - 1);
     const activeField =
       isAnswer && this.playing
         ? this.visibleDigitsNumerator < this.numeratorDigitArray.length
@@ -334,7 +338,9 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
       fillIn=${isAnswer ? 'both' : 'none'}
       activeField=${activeField}
       .visibleDigitsNumerator=${isAnswer ? this.visibleDigitsNumerator : 0}
-      .visibleDigitsDenumerator=${isAnswer ? this.visibleDigitsDenominator : 0}
+      .visibleDigitsDenominator=${isAnswer ? this.visibleDigitsDenominator : 0}
+      minDigitsDenominator=${minDigitsDenominator}
+      minDigitsNumerator=${minDigitsNumerator}
     ></fraction-bar-widget>`;
   }
 

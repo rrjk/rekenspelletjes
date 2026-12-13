@@ -1,5 +1,9 @@
-import { html, svg } from 'lit';
-import type { HTMLTemplateResult, SVGTemplateResult } from 'lit';
+import { css, html, svg } from 'lit';
+import type {
+  CSSResultArray,
+  HTMLTemplateResult,
+  SVGTemplateResult,
+} from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -228,5 +232,17 @@ export class FractionNumberWidget extends FractionWidgetBase {
     >
       ${elements}
     </svg>`;
+  }
+
+  /** Styles of the base class plus bar specific styles */
+  static get styles(): CSSResultArray {
+    return [
+      ...super.styles,
+      css`
+        text {
+          fill: var(--front-color, black);
+        }
+      `,
+    ];
   }
 }
