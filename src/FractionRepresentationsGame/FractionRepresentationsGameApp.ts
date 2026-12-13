@@ -247,9 +247,18 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
    * @returns Dutch label for the representation.
    */
   private sourceLabel(representation: FractionGameRepresentation): string {
-    if (representation === 'fraction') return 'Breuk';
-    if (representation === 'decimal') return 'Decimaal getal';
-    return 'Percentage';
+    switch (representation) {
+      case 'fraction':
+        return 'Breuk';
+      case 'decimal':
+        return 'Decimaal getal';
+      case 'percentage':
+        return 'Percentage';
+      case 'pie':
+        return 'Cirkel';
+      default:
+        throw new UnexpectedValueError(representation);
+    }
   }
 
   /**
