@@ -1,8 +1,13 @@
 import type { Color } from '../Colors';
 import { Fraction } from '../Fraction';
+import { UnexpectedValueError } from '../UnexpectedValueError';
 
 /** Possible source or target representations in a conversion question. */
-export type FractionGameRepresentation = 'fraction' | 'decimal' | 'percentage';
+export type FractionGameRepresentation =
+  | 'fraction'
+  | 'decimal'
+  | 'percentage'
+  | 'pie';
 /** Available difficulty levels for fraction denominators. */
 export type FractionGameLevel = 'selected' | 'all';
 
@@ -18,62 +23,120 @@ interface FractionRepresentationsGameVariantInfo {
   target: FractionGameRepresentation;
 }
 
-/** Default configuration used for an unknown variant or the aa variant. */
-const defaultVariant: FractionRepresentationsGameVariantInfo = {
-  iconColor: 'blue',
-  level: 'selected',
-  source: 'fraction',
-  target: 'decimal',
-};
-
-/** All six directed conversions between the three representations. */
-const conversions: readonly Pick<
-  FractionRepresentationsGameVariantInfo,
-  'source' | 'target'
->[] = [
-  { source: 'fraction', target: 'decimal' },
-  { source: 'fraction', target: 'percentage' },
-  { source: 'decimal', target: 'fraction' },
-  { source: 'decimal', target: 'percentage' },
-  { source: 'percentage', target: 'fraction' },
-  { source: 'percentage', target: 'decimal' },
-];
-
-/** Icon colors keyed by the twelve two-letter variant codes. */
-const colors: Record<string, Color> = {
-  aa: 'blue',
-  ab: 'green',
-  ac: 'orange',
-  ad: 'red',
-  ae: 'purple',
-  af: 'cyan',
-  ba: 'pink',
-  bb: 'yellow',
-  bc: 'teal',
-  bd: 'lime',
-  be: 'maroon',
-  bf: 'navy',
-};
-
 /** Generated configuration for every registered variant code. */
 export const fractionRepresentationsGameVariants: Record<
   string,
   FractionRepresentationsGameVariantInfo
-> = Object.fromEntries(
-  (['a', 'b'] as const).flatMap((section, sectionIndex) =>
-    conversions.map((conversion, conversionIndex) => {
-      const code = `${section}${String.fromCharCode(97 + conversionIndex)}`;
-      return [
-        code,
-        {
-          iconColor: colors[code],
-          level: sectionIndex === 0 ? 'selected' : 'all',
-          ...conversion,
-        },
-      ];
-    }),
-  ),
-);
+> = {
+  aa: {
+    iconColor: 'red',
+    level: 'selected',
+    source: 'pie',
+    target: 'fraction',
+  },
+  ab: {
+    iconColor: 'orange',
+    level: 'selected',
+    source: 'pie',
+    target: 'decimal',
+  },
+  ac: {
+    iconColor: 'yellow',
+    level: 'selected',
+    source: 'pie',
+    target: 'percentage',
+  },
+  ad: {
+    iconColor: 'lime',
+    level: 'selected',
+    source: 'fraction',
+    target: 'decimal',
+  },
+  ae: {
+    iconColor: 'green',
+    level: 'selected',
+    source: 'fraction',
+    target: 'percentage',
+  },
+  af: {
+    iconColor: 'cyan',
+    level: 'selected',
+    source: 'decimal',
+    target: 'fraction',
+  },
+  ag: {
+    iconColor: 'blue',
+    level: 'selected',
+    source: 'decimal',
+    target: 'percentage',
+  },
+  ah: {
+    iconColor: 'purple',
+    level: 'selected',
+    source: 'percentage',
+    target: 'fraction',
+  },
+  ai: {
+    iconColor: 'magenta',
+    level: 'selected',
+    source: 'percentage',
+    target: 'decimal',
+  },
+  ba: {
+    iconColor: 'maroon',
+    level: 'all',
+    source: 'pie',
+    target: 'fraction',
+  },
+  bb: {
+    iconColor: 'pink',
+    level: 'all',
+    source: 'pie',
+    target: 'decimal',
+  },
+  bc: {
+    iconColor: 'brown',
+    level: 'all',
+    source: 'pie',
+    target: 'percentage',
+  },
+  bd: {
+    iconColor: 'apricot',
+    level: 'all',
+    source: 'fraction',
+    target: 'decimal',
+  },
+  be: {
+    iconColor: 'olive',
+    level: 'all',
+    source: 'fraction',
+    target: 'percentage',
+  },
+  bf: {
+    iconColor: 'beige',
+    level: 'all',
+    source: 'decimal',
+    target: 'fraction',
+  },
+  bg: {
+    iconColor: 'mint',
+    level: 'all',
+    source: 'decimal',
+    target: 'percentage',
+  },
+  bh: {
+    iconColor: 'teal',
+    level: 'all',
+    source: 'percentage',
+    target: 'fraction',
+  },
+  bi: {
+    iconColor: 'navy',
+    level: 'all',
+    source: 'percentage',
+    target: 'decimal',
+  },
+};
 
 /** Variant configuration enriched with UI and logger information. */
 export interface FractionRepresentationsGameExtendedVariantInfo
@@ -101,6 +164,7 @@ const representationNames: Record<FractionGameRepresentation, string> = {
   fraction: 'de breuk',
   decimal: 'het decimale getal',
   percentage: 'het percentage',
+  pie: 'de cirkel',
 };
 
 /**
@@ -112,16 +176,34 @@ const representationNames: Record<FractionGameRepresentation, string> = {
 function createDescription(
   variantInfo: FractionRepresentationsGameVariantInfo,
 ): string {
-  const denominatorText =
-    variantInfo.level === 'selected'
-      ? 'Noemers: 2, 4, 5, 8 en 10.'
-      : 'Noemers: 2 tot en met 10.';
-  const targetText =
-    variantInfo.target === 'fraction'
-      ? 'een vereenvoudigde breuk'
-      : variantInfo.target === 'decimal'
-        ? 'een decimaal getal'
-        : 'een percentage';
+  let denominatorText = '';
+  switch (variantInfo.level) {
+    case 'selected':
+      denominatorText = 'Noemers: 2, 4, 5, 8 en 10.';
+      break;
+    case 'all':
+      denominatorText = 'Noemers: 2 tot en met 10.';
+      break;
+    default:
+      throw new UnexpectedValueError(variantInfo.level);
+  }
+  let targetText = '';
+  switch (variantInfo.target) {
+    case 'fraction':
+      if (variantInfo.source === 'pie') targetText = 'een breuk';
+      else targetText = 'een vereenvoudigde breuk';
+      break;
+    case 'decimal':
+      targetText = 'een decimaal getal';
+      break;
+    case 'percentage':
+      targetText = 'een percentage';
+      break;
+    case 'pie':
+      throw new RangeError('Target representation may never be pie');
+    default:
+      throw new UnexpectedValueError(variantInfo.target);
+  }
   return `Zet ${representationNames[variantInfo.source]} om naar ${targetText}. ${denominatorText}`;
 }
 
@@ -134,6 +216,12 @@ function createDescription(
 function createExampleFraction(
   variantInfo: FractionRepresentationsGameVariantInfo,
 ): Fraction {
+  switch (variantInfo.level) {
+    case 'selected':
+      return new Fraction(2, 4);
+    case 'all':
+      return new Fraction(4, 6);
+  }
   if (variantInfo.level === 'selected') return new Fraction(1, 4);
   return new Fraction(1, 3);
 }
@@ -148,9 +236,8 @@ export function getFractionRepresentationsGameVariant(
   variant: string,
 ): FractionRepresentationsGameExtendedVariantInfo {
   const known = Object.hasOwn(fractionRepresentationsGameVariants, variant);
-  const variantInfo = known
-    ? fractionRepresentationsGameVariants[variant]
-    : defaultVariant;
+  const variantResolved = known ? variant : 'aa';
+  const variantInfo = fractionRepresentationsGameVariants[variantResolved];
 
   return {
     ...variantInfo,

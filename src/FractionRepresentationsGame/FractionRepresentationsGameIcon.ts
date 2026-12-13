@@ -11,6 +11,8 @@ import {
 import '../FractionBarWidget';
 import './../FractionNumberWidget';
 import { Fraction } from '../Fraction';
+import { UnexpectedValueError } from '../UnexpectedValueError';
+import './../FractionPieWidget';
 
 @customElement('fraction-representations-game-icon')
 export class FractionRepresentationsGameIcon extends LitElement {
@@ -62,7 +64,8 @@ export class FractionRepresentationsGameIcon extends LitElement {
       }
 
       fraction-bar-widget,
-      fraction-number-widget {
+      fraction-number-widget,
+      fraction-pie-widget {
         width: 90%;
         height: 100%;
       }
@@ -110,6 +113,12 @@ export class FractionRepresentationsGameIcon extends LitElement {
           .fraction=${fraction}
           fillIn="none"
         ></fraction-bar-widget>`;
+      case 'pie':
+        return html`<fraction-pie-widget
+          .fraction=${fraction}
+        ></fraction-pie-widget>`;
+      default:
+        throw new UnexpectedValueError(representation);
     }
   }
 
@@ -121,10 +130,14 @@ export class FractionRepresentationsGameIcon extends LitElement {
   renderIconContent(
     variantInfo: FractionRepresentationsGameExtendedVariantInfo,
   ): HTMLTemplateResult {
+    const targetFraction =
+      variantInfo.source === 'pie'
+        ? variantInfo.exampleFraction
+        : variantInfo.exampleFraction.simplify();
     return html`
       ${this.renderFraction(variantInfo.exampleFraction, variantInfo.source)}
       <span class="arrow" aria-hidden="true">&rarr;</span>
-      ${this.renderFraction(variantInfo.exampleFraction, variantInfo.target)}
+      ${this.renderFraction(targetFraction, variantInfo.target)}
     `;
   }
 }

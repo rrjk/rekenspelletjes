@@ -17,11 +17,11 @@ const sections: VariantSections<IndexPage> = {
   defaultPage: [
     {
       title: 'Halven, kwarten, vijfden, achtsten en tienden',
-      rows: ['aa', 'ab', 'ac', 'ad', 'ae', 'af'],
+      rows: ['aa', 'ab', 'ac', 'ad', 'ae', 'af', 'ag', 'ah', 'ai'],
     },
     {
       title: 'Alle breuken tot en met tienden',
-      rows: ['ba', 'bb', 'bc', 'bd', 'be', 'bf'],
+      rows: ['ba', 'bb', 'bc', 'bd', 'be', 'bf', 'bg', 'bh', 'bi'],
     },
   ],
 };

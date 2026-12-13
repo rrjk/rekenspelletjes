@@ -10,6 +10,7 @@ import './FractionNumberWidget';
 import { Fraction } from './Fraction';
 import { type Key } from './NumericKeyboard';
 import './NumericKeyboard';
+import './FractionPieWidget';
 
 @customElement('test-app')
 export class TestApp extends LitElement {
@@ -17,8 +18,10 @@ export class TestApp extends LitElement {
     return [
       css`
         fraction-bar-widget,
-        fraction-number-widget {
+        fraction-number-widget,
+        fraction-pie-widget {
           height: 200px;
+          --pie-part-color: red;
         }
         numeric-keyboard {
           height: 500px;
@@ -29,16 +32,15 @@ export class TestApp extends LitElement {
 
   protected renderTest(): HTMLTemplateResult {
     const f: Fraction = new Fraction(1, 3);
-    // lit-plugin falsely flags .fraction to be of the incorrect type, cli works Ok.
     return html`
       <fraction-bar-widget
         .fraction=${f}
         fillIn="denumerator"
         activeField="denumerator"
         visibleDigitsNumerator="1"
-        visibleDigitsDenumerator="2"
+        visibleDigitsDenominator="2"
         minDigitsNumerator="1"
-        minDigitsDenumerator="1"
+        minDigitsDenominator="1"
       >
       </fraction-bar-widget>
 
@@ -54,6 +56,8 @@ export class TestApp extends LitElement {
         integerSlots="2"
         decimalSlots="2"
       ></fraction-number-widget>
+
+      <fraction-pie-widget .fraction=${f}></fraction-pie-widget>
 
       <numeric-keyboard
         showDecimalSeparator

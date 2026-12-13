@@ -5,6 +5,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { Fraction } from '../Fraction';
 import '../FractionBarWidget';
 import '../FractionNumberWidget';
+import '../FractionPieWidget';
 import {
   advance as advanceNumber,
   expectedNumberAnswer,
@@ -30,6 +31,7 @@ import {
   type FractionGameRepresentation,
   type FractionRepresentationsGameExtendedVariantInfo,
 } from './FractionRepresentationsGameVariants';
+import { UnexpectedValueError } from '../UnexpectedValueError';
 
 /** Decimal separator used for number answers. */
 const decimalSeparator: DecimalSeparator = ',';
@@ -137,13 +139,13 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
     const target = this.variantInfo.target;
     /** Expected answer cached for the current number or fraction round. */
     this.numberAnswer =
-      target === 'fraction'
-        ? undefined
-        : expectedNumberAnswer(
+      target === 'decimal' || target === 'percentage'
+        ? expectedNumberAnswer(
             this.question.fraction,
             target,
             maxDecimalDigits(target),
-          );
+          )
+        : undefined;
     this.visibleDigitsNumerator = 0;
     this.visibleDigitsDenominator = 0;
     this.disabledKeys = [];
@@ -279,10 +281,33 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
     fraction: Fraction,
     isTarget: boolean,
   ): HTMLTemplateResult {
-    if (representation === 'fraction') {
-      return this.renderFractionRepresentation(isTarget, fraction);
+    switch (representation) {
+      case 'fraction':
+        return this.renderBarRepresentation(isTarget, fraction);
+      case 'pie':
+        return this.renderPieRepresentation(fraction);
+      case 'decimal':
+      case 'percentage':
+        return this.renderNumberRepresentation(
+          representation,
+          fraction,
+          isTarget,
+        );
+      default:
+        throw new UnexpectedValueError(representation);
     }
-    return this.renderNumberRepresentation(representation, fraction, isTarget);
+  }
+
+  /**
+   * Render a pie fraction widget.
+   *
+   * @param fraction - Fraction underlying the exercise.
+   * @returns Lit template for the representation.
+   */
+  private renderPieRepresentation(fraction: Fraction): HTMLTemplateResult {
+    return html`<fraction-pie-widget
+      .fraction=${fraction}
+    ></fraction-pie-widget>`;
   }
 
   /**
@@ -319,7 +344,7 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
    * @param isTarget - Whether this side contains the answer field.
    * @returns Lit template for the representation.
    */
-  private renderFractionRepresentation(isTarget: boolean, fraction: Fraction) {
+  private renderBarRepresentation(isTarget: boolean, fraction: Fraction) {
     const displayedFraction = isTarget ? fraction.simplify() : fraction;
     const isAnswer = isTarget;
     const highesetDenominator = Math.max(...this.variantInfo.denominators);
@@ -395,7 +420,8 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
         }
 
         fraction-bar-widget,
-        fraction-number-widget {
+        fraction-number-widget,
+        fraction-pie-widget {
           width: 90%;
           height: 90%;
           min-width: 0;
