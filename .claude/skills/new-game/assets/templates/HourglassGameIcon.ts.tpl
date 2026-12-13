@@ -8,7 +8,14 @@ import type { RenderGameIconFunction } from '../RenderGameIconFunction';
 import { get__Name__Variant } from './__Name__Variants';
 import './__Name__Icon';
 
-/** Helper function to render the __kebab__ hourglass game icon */
+/**
+ * Render the __kebab__ hourglass game icon.
+ *
+ * @param variant - Two-letter game variant code.
+ * @param classes - Classes applied by the index page.
+ * @param timeCode - Selected play duration code.
+ * @returns Lit template for the hourglass icon.
+ */
 export const render__Name__HourglassGameIcon: RenderGameIconFunction = (
   variant,
   classes,
@@ -23,14 +30,25 @@ export const render__Name__HourglassGameIcon: RenderGameIconFunction = (
 
 @customElement('__kebab__-hourglass-game-icon')
 export class __Name__HourglassGameIcon extends IconHourglassButtonV3 {
+  /**
+   * Get the game code used for statistics.
+   *
+   * @returns Game registry code.
+   */
   override get mainCode(): string {
     return get__Name__Variant(this.variant).mainCode;
   }
 
+  /**
+   * Get the description shown for the hourglass icon.
+   *
+   * @returns Dutch variant description.
+   */
   override get description(): string {
     return get__Name__Variant(this.variant).description;
   }
 
+  /** Styles for the nested game icon. */
   static get styles(): CSSResultGroup {
     return [
       super.styles,
@@ -43,6 +61,11 @@ export class __Name__HourglassGameIcon extends IconHourglassButtonV3 {
     ];
   }
 
+  /**
+   * Render the actual game icon.
+   *
+   * @returns Lit template for the icon.
+   */
   override renderGameIcon(): HTMLTemplateResult {
     return html`<__kebab__-icon .variant=${this.variant}></__kebab__-icon>`;
   }

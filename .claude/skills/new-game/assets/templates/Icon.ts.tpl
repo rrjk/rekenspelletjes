@@ -7,9 +7,11 @@ import { get__Name__Variant } from './__Name__Variants';
 
 @customElement('__kebab__-icon')
 export class __Name__Icon extends LitElement {
+  /** Two-letter variant code controlling the icon appearance. */
   @property({ type: String })
   accessor variant = 'aa';
 
+  /** Styles for the icon host and SVG. */
   static get styles(): CSSResultGroup {
     return css`
       :host {
@@ -29,6 +31,11 @@ export class __Name__Icon extends LitElement {
   }
 
   // TODO(game): draw the real icon
+  /**
+   * Render the variant icon.
+   *
+   * @returns Lit template for the icon.
+   */
   render(): HTMLTemplateResult {
     const variantInfo = get__Name__Variant(this.variant);
 

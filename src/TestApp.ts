@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { html, css, LitElement } from 'lit';
 import type { CSSResultArray, HTMLTemplateResult } from 'lit';
 

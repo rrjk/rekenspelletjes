@@ -16,22 +16,31 @@ import {
   type __Name__ExtendedVariantInfo,
 } from './__Name__Variants';
 
+/** Digit state reused while no digit is disabled. */
 const allEnabledDigits: boolean[] = Array<boolean>(10).fill(false);
 
+/** Timed question-and-answer game app. */
 @customElement('__kebab__-app')
 export class __Name__App extends TimeLimitedGame2 {
+  /** Current question shown in the game. */
   @state()
   private accessor question: __Name__Question | undefined = undefined;
+  /** Index of the next digit in the integer answer. */
   @state()
   private accessor activeDigit = 0;
+  /** Digits that are temporarily disabled after an incorrect key. */
   @state()
   private accessor disabledDigits = allEnabledDigits;
+  /** Whether a timed game round is active. */
   @state()
   private accessor playing = false;
 
+  /** Resolved configuration for the active variant. */
   private variantInfo: __Name__ExtendedVariantInfo;
+  /** Logger used to record game statistics. */
   private gameLogger: GameLogger;
 
+  /** Create the app and resolve its URL variant. */
   constructor() {
     super();
     // The play time (?time=) is handled by TimeLimitedGame2
@@ -43,34 +52,49 @@ export class __Name__App extends TimeLimitedGame2 {
     );
   }
 
+  /** Welcome dialog text describing the active variant. */
   get welcomeMessage(): HTMLTemplateResult {
     return html`<p>${this.variantInfo.description}</p>`;
   }
 
+  /** Title shown in the welcome dialog. */
   get welcomeDialogTitle(): string {
     return __TITLE__;
   }
 
+  /** Start a new timed game and create the first round. */
   startNewGame(): void {
     super.startNewGame();
     this.playing = true;
     this.newRound();
   }
 
+  /** Stop play and record the completed game. */
   executeGameOverActions(): void {
     this.playing = false;
     this.gameLogger.logGameOver();
   }
 
+  /**
+   * Create a new question and reset the current answer progress.
+   *
+   * @returns Nothing.
+   */
   private newRound(): void {
     this.question = create__Name__Question(
       this.variantInfo,
-      this.question?.answer,
+      this.question,
     );
     this.activeDigit = 0;
     this.disabledDigits = allEnabledDigits;
   }
 
+  /**
+   * Process a typed digit against the expected integer answer.
+   *
+   * @param digit - Digit selected in the keyboard.
+   * @returns Nothing.
+   */
   private handleDigit(digit: Digit): void {
     if (this.question === undefined) return;
     const digits = [...String(this.question.answer)].map(Number);
@@ -91,6 +115,7 @@ export class __Name__App extends TimeLimitedGame2 {
     }
   }
 
+  /** Styles for the game layout and keyboard. */
   static get styles(): CSSResultArray {
     return [
       ...super.styles,
@@ -120,6 +145,11 @@ export class __Name__App extends TimeLimitedGame2 {
   }
 
   // TODO(game): replace the widget if the question is not a sum
+  /**
+   * Render the complete question and answer keyboard.
+   *
+   * @returns Lit template for the game content.
+   */
   renderGameContent(): HTMLTemplateResult {
     return html`
       <div class="questionGrid">

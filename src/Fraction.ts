@@ -24,6 +24,16 @@ export class Fraction {
   equal(fraction: Fraction) {
     return this.value === fraction.value;
   }
+
+  /**
+   * Reduce the fraction to its lowest terms.
+   *
+   * @returns The simplified fraction.
+   */
+  simplify(): Fraction {
+    const divisor = gcd(this.numerator, this.denominator);
+    return new Fraction(this.numerator / divisor, this.denominator / divisor);
+  }
 }
 
 /**

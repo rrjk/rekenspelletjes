@@ -19,6 +19,24 @@ the user this skill does not cover them yet and ask how to proceed.
 - Descriptions and all on-screen text: **Dutch**.
 - Code, comments and commit messages: **English**.
 
+## JSDoc
+
+- Add JSDoc-style comments to generated and filled-in TypeScript APIs: exported
+  types/interfaces, properties, class members, functions/methods and module
+  variables.
+- For every function or method, document its purpose and each parameter and
+  return value where applicable.
+- For class properties, state fields and meaningful module constants, add a short
+  comment describing their role.
+- In method bodies, add JSDoc-style comments immediately before meaningful local
+  constants that need context. Do not add them to trivial loop counters or
+  temporaries whose purpose is obvious.
+- Keep comments concise and explain domain logic, state or validation rather
+  than restating syntax.
+- Question generation must accept the previous question object, not a primitive
+  value extracted from it. This keeps future question fields and answer logic
+  extensible.
+
 ## 1. Collect the input
 
 Take what the user already gave and ask only for what is missing.
