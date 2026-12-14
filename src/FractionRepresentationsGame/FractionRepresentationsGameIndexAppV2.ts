@@ -16,12 +16,13 @@ type IndexPage = 'defaultPage';
 const sections: VariantSections<IndexPage> = {
   defaultPage: [
     {
-      title: 'Halven, kwarten, vijfden, achtsten en tienden',
+      title: 'Halven, derden, kwarten, vijfden en tienden',
       rows: ['aa', 'ab', 'ac', 'ad', 'ae', 'af', 'ag', 'ah', 'ai'],
     },
     {
-      title: 'Alle breuken tot en met tienden',
-      rows: ['ba', 'bb', 'bc', 'bd', 'be', 'bf', 'bg', 'bh', 'bi'],
+      title:
+        'Halven, derden, kwarten, vijfden, achtsten, tienden, twintigsten en honderdsten',
+      rows: ['bd', 'be', 'bf', 'bg', 'bh', 'bi'],
     },
   ],
 };

@@ -9,7 +9,8 @@ test.each(Object.keys(fractionRepresentationsGameVariants))(
   'questions for variant %s use allowed proper fractions and avoid repeats',
   code => {
     const variant = getFractionRepresentationsGameVariant(code);
-    let previousQuestion: FractionRepresentationsGameQuestion | undefined;
+    let previousQuestion: FractionRepresentationsGameQuestion | undefined =
+      undefined;
     for (let i = 0; i < 200; i += 1) {
       const question = createFractionRepresentationsGameQuestion(
         variant,

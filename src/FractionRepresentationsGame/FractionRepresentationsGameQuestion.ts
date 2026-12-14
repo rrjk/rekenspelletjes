@@ -17,19 +17,60 @@ export function createFractionRepresentationsGameQuestion(
   variantInfo: FractionRepresentationsGameExtendedVariantInfo,
   previousQuestion?: FractionRepresentationsGameQuestion,
 ): FractionRepresentationsGameQuestion {
-  const fractions = variantInfo.denominators.flatMap(denominator =>
-    Array.from(
-      { length: denominator - 1 },
-      (_, index) => new Fraction(index + 1, denominator),
-    ),
-  );
-  const choices = previousQuestion
-    ? fractions.filter(fraction => !fraction.equal(previousQuestion.fraction))
-    : fractions;
-  if (choices.length === 0) {
+  // Denominators must be chosen separately so that a denominator with many
+  // possible numerators does not get a proportionally higher probability.
+  const denominators = [...new Set(variantInfo.denominators)];
+  const excludePreviousDenominator =
+    previousQuestion !== undefined && denominators.length >= 3;
+
+  let denominatorChoices = denominators.filter(denominator => denominator >= 2);
+  if (excludePreviousDenominator && previousQuestion) {
+    // With at least three choices, avoid the previous denominator entirely.
+    denominatorChoices = denominatorChoices.filter(
+      denominator => denominator !== previousQuestion.fraction.denominator,
+    );
+  }
+  if (previousQuestion) {
+    // Fraction.equal() compares fractions after simplification. For example,
+    // 1/2 and 2/4 are equal. This means that a denominator can have no fraction
+    // that is genuinely different from the previous exercise, even though it
+    // has several numerators. Filter those denominators out here.
+    denominatorChoices = denominatorChoices.filter(denominator =>
+      Array.from(
+        { length: denominator - 1 },
+        (_, index) => new Fraction(index + 1, denominator),
+      ).some(fraction => !fraction.equal(previousQuestion.fraction)),
+    );
+  }
+
+  if (denominatorChoices.length === 0) {
     throw new Error(
       `No fractions available for variant ${variantInfo.variant}`,
     );
   }
-  return { fraction: randomFromSet(choices) };
+
+  const denominator = randomFromSet(denominatorChoices);
+  // Choose the numerator only after the denominator, giving every numerator
+  // for that denominator the same probability.
+  // Again, use Fraction.equal() rather than comparing numerator and denominator
+  // directly, because otherwise an equivalent fraction could repeat the
+  // previous exercise after simplification.
+  const numeratorChoices = Array.from(
+    { length: denominator - 1 },
+    (_, index) => index + 1,
+  ).filter(
+    numerator =>
+      !previousQuestion ||
+      !new Fraction(numerator, denominator).equal(previousQuestion.fraction),
+  );
+
+  if (numeratorChoices.length === 0) {
+    throw new Error(
+      `No fractions available for variant ${variantInfo.variant}`,
+    );
+  }
+
+  return {
+    fraction: new Fraction(randomFromSet(numeratorChoices), denominator),
+  };
 }

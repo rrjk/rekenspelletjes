@@ -9,14 +9,14 @@ export type FractionGameRepresentation =
   | 'percentage'
   | 'pie';
 /** Available difficulty levels for fraction denominators. */
-export type FractionGameLevel = 'selected' | 'all';
+export type FractionSet = 'fractionSet1' | 'fractionSet2';
 
-/** Base configuration shared by all game variants. */
+/** Base configuration shared by fractionSet2 game variants. */
 interface FractionRepresentationsGameVariantInfo {
   /** Color used by the variant icon. */
   iconColor: Color;
   /** Denominator difficulty level. */
-  level: FractionGameLevel;
+  fractionSet: FractionSet;
   /** Representation shown as the source. */
   source: FractionGameRepresentation;
   /** Representation required as the answer. */
@@ -30,109 +30,91 @@ export const fractionRepresentationsGameVariants: Record<
 > = {
   aa: {
     iconColor: 'red',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'pie',
     target: 'fraction',
   },
   ab: {
     iconColor: 'orange',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'pie',
     target: 'decimal',
   },
   ac: {
     iconColor: 'yellow',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'pie',
     target: 'percentage',
   },
   ad: {
     iconColor: 'lime',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'fraction',
     target: 'decimal',
   },
   ae: {
     iconColor: 'green',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'fraction',
     target: 'percentage',
   },
   af: {
     iconColor: 'cyan',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'decimal',
     target: 'fraction',
   },
   ag: {
     iconColor: 'blue',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'decimal',
     target: 'percentage',
   },
   ah: {
     iconColor: 'purple',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'percentage',
     target: 'fraction',
   },
   ai: {
     iconColor: 'magenta',
-    level: 'selected',
+    fractionSet: 'fractionSet1',
     source: 'percentage',
     target: 'decimal',
   },
-  ba: {
-    iconColor: 'maroon',
-    level: 'all',
-    source: 'pie',
-    target: 'fraction',
-  },
-  bb: {
-    iconColor: 'pink',
-    level: 'all',
-    source: 'pie',
-    target: 'decimal',
-  },
-  bc: {
-    iconColor: 'brown',
-    level: 'all',
-    source: 'pie',
-    target: 'percentage',
-  },
   bd: {
     iconColor: 'apricot',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'fraction',
     target: 'decimal',
   },
   be: {
     iconColor: 'olive',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'fraction',
     target: 'percentage',
   },
   bf: {
     iconColor: 'beige',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'decimal',
     target: 'fraction',
   },
   bg: {
     iconColor: 'mint',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'decimal',
     target: 'percentage',
   },
   bh: {
     iconColor: 'teal',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'percentage',
     target: 'fraction',
   },
   bi: {
     iconColor: 'navy',
-    level: 'all',
+    fractionSet: 'fractionSet2',
     source: 'percentage',
     target: 'decimal',
   },
@@ -145,7 +127,7 @@ export interface FractionRepresentationsGameExtendedVariantInfo
   variant: string;
   mainCode: string;
   description: string;
-  /** Allowed denominators for questions in this variant. */
+  /** fractionSet2owed denominators for questions in this variant. */
   denominators: number[];
   exampleFraction: Fraction;
 }
@@ -159,7 +141,7 @@ function determineMainCode(): string {
   return 'AH';
 }
 
-/** Dutch names of representations, grammatically used after "de". */
+/** Dutch names of representations, grammaticfractionSet2y used after "de". */
 const representationNames: Record<FractionGameRepresentation, string> = {
   fraction: 'de breuk',
   decimal: 'het decimale getal',
@@ -177,15 +159,15 @@ function createDescription(
   variantInfo: FractionRepresentationsGameVariantInfo,
 ): string {
   let denominatorText = '';
-  switch (variantInfo.level) {
-    case 'selected':
-      denominatorText = 'Noemers: 2, 4, 5, 8 en 10.';
+  switch (variantInfo.fractionSet) {
+    case 'fractionSet1':
+      denominatorText = 'Noemers: 2, 3, 4, 5, en 10.';
       break;
-    case 'all':
-      denominatorText = 'Noemers: 2 tot en met 10.';
+    case 'fractionSet2':
+      denominatorText = 'Noemers: 2, 3, 4, 5, 8, 10, 20, 100';
       break;
     default:
-      throw new UnexpectedValueError(variantInfo.level);
+      throw new UnexpectedValueError(variantInfo.fractionSet);
   }
   let targetText = '';
   switch (variantInfo.target) {
@@ -216,18 +198,29 @@ function createDescription(
 function createExampleFraction(
   variantInfo: FractionRepresentationsGameVariantInfo,
 ): Fraction {
-  switch (variantInfo.level) {
-    case 'selected':
+  switch (variantInfo.fractionSet) {
+    case 'fractionSet1':
       return new Fraction(2, 4);
-    case 'all':
-      return new Fraction(4, 6);
+    case 'fractionSet2':
+      return new Fraction(3, 20);
   }
-  if (variantInfo.level === 'selected') return new Fraction(1, 4);
+  if (variantInfo.fractionSet === 'fractionSet1') return new Fraction(1, 4);
   return new Fraction(1, 3);
 }
 
+export function getDenominators(fractionSet: FractionSet) {
+  switch (fractionSet) {
+    case 'fractionSet1':
+      return [2, 3, 4, 5, 10];
+    case 'fractionSet2':
+      return [2, 3, 4, 5, 8, 20, 100];
+    default:
+      throw new UnexpectedValueError(fractionSet);
+  }
+}
+
 /**
- * Resolve a URL variant code and fall back to the default variant.
+ * Resolve a URL variant code to the variant.
  *
  * @param variant - Variant code requested in the URL.
  * @returns Complete resolved configuration for the variant.
@@ -245,9 +238,6 @@ export function getFractionRepresentationsGameVariant(
     mainCode: determineMainCode(),
     description: createDescription(variantInfo),
     exampleFraction: createExampleFraction(variantInfo),
-    denominators:
-      variantInfo.level === 'selected'
-        ? [2, 4, 5, 8, 10]
-        : [2, 3, 4, 5, 6, 7, 8, 9, 10],
+    denominators: getDenominators(variantInfo.fractionSet),
   };
 }
