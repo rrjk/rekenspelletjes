@@ -40,11 +40,31 @@ export class Fraction {
  * Convert the `fraction` attribute (JSON) to a Fraction.
  *
  * @param value - The attribute value, or null if the attribute is absent.
- * @returns The parsed fraction, or 3/4 if there is no attribute.
+ * @returns The parsed fraction, or 3/4 if the attribute is absent or invalid.
  */
 export function convertFractionAttribute(value: string | null): Fraction {
-  if (value !== null) return JSON.parse(value) as Fraction;
-  return new Fraction(3, 4);
+  const fallback = new Fraction(3, 4);
+  if (value === null) return fallback;
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    // If parsed is null, this destructuring throws and we land in the catch.
+    const { numerator, denominator } = parsed as Record<string, unknown>;
+
+    if (
+      typeof numerator === 'number' &&
+      typeof denominator === 'number' &&
+      Number.isInteger(numerator) &&
+      Number.isInteger(denominator) &&
+      denominator !== 0
+    ) {
+      return new Fraction(numerator, denominator);
+    }
+  } catch {
+    // Malformed JSON or null: use the fallback.
+  }
+
+  return fallback;
 }
 
 export class FractionAndRepresentation {
