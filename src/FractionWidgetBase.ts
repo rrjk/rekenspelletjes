@@ -76,7 +76,7 @@ export abstract class FractionWidgetBase extends LitElement {
         }
 
         .boxLine {
-          stroke: black;
+          stroke: var(--front-color, black);
           stroke-width: 2px;
         }
 

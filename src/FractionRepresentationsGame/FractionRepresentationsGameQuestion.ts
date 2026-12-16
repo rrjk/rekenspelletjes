@@ -5,8 +5,14 @@ import type { FractionRepresentationsGameExtendedVariantInfo } from './FractionR
 /** One fraction exercise generated for the timed game. */
 export interface FractionRepresentationsGameQuestion {
   /** Fraction that must be converted. */
-  fraction: Fraction;
+  sourceFraction: Fraction;
+  targetFraction: Fraction;
 }
+
+export const dummyQuestion: FractionRepresentationsGameQuestion = {
+  sourceFraction: new Fraction(1, 2),
+  targetFraction: new Fraction(1, 2),
+};
 
 /** Create a new fraction question, avoiding the previous value when possible.
  *
@@ -27,7 +33,8 @@ export function createFractionRepresentationsGameQuestion(
   if (excludePreviousDenominator && previousQuestion) {
     // With at least three choices, avoid the previous denominator entirely.
     denominatorChoices = denominatorChoices.filter(
-      denominator => denominator !== previousQuestion.fraction.denominator,
+      denominator =>
+        denominator !== previousQuestion.sourceFraction.denominator,
     );
   }
   if (previousQuestion) {
@@ -39,7 +46,7 @@ export function createFractionRepresentationsGameQuestion(
       Array.from(
         { length: denominator - 1 },
         (_, index) => new Fraction(index + 1, denominator),
-      ).some(fraction => !fraction.equal(previousQuestion.fraction)),
+      ).some(fraction => !fraction.equal(previousQuestion.sourceFraction)),
     );
   }
 
@@ -61,7 +68,9 @@ export function createFractionRepresentationsGameQuestion(
   ).filter(
     numerator =>
       !previousQuestion ||
-      !new Fraction(numerator, denominator).equal(previousQuestion.fraction),
+      !new Fraction(numerator, denominator).equal(
+        previousQuestion.sourceFraction,
+      ),
   );
 
   if (numeratorChoices.length === 0) {
@@ -69,8 +78,16 @@ export function createFractionRepresentationsGameQuestion(
       `No fractions available for variant ${variantInfo.variant}`,
     );
   }
+  const sourceFraction = new Fraction(
+    randomFromSet(numeratorChoices),
+    denominator,
+  );
+  let targetFraction;
+  if (variantInfo.source === 'pie') targetFraction = sourceFraction;
+  else targetFraction = sourceFraction.simplify();
 
   return {
-    fraction: new Fraction(randomFromSet(numeratorChoices), denominator),
+    sourceFraction,
+    targetFraction,
   };
 }

@@ -24,6 +24,7 @@ import { GameLogger } from '../GameLogger';
 import { TimeLimitedGame2 } from '../TimeLimitedGame2';
 import {
   createFractionRepresentationsGameQuestion,
+  dummyQuestion,
   type FractionRepresentationsGameQuestion,
 } from './FractionRepresentationsGameQuestion';
 import {
@@ -51,8 +52,8 @@ function maxDecimalDigits(representation: NumberRepresentation): number {
 export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
   /** Current question shown in the game. */
   @state()
-  private accessor question: FractionRepresentationsGameQuestion | undefined =
-    undefined;
+  private accessor question: FractionRepresentationsGameQuestion =
+    dummyQuestion;
   /** Progress while typing a decimal or percentage answer. */
   @state()
   private accessor numberProgress: NumberProgress = {
@@ -130,10 +131,10 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
       this.question,
     );
 
-    /** Simplified fraction whose numerator and denominator are entered. */
-    const simplifiedFraction = this.question.fraction.simplify();
-    this.numeratorDigitArray = splitInDigits(simplifiedFraction.numerator);
-    this.denominatorDigitArray = splitInDigits(simplifiedFraction.denominator);
+    const targetFraction = this.question.targetFraction;
+
+    this.numeratorDigitArray = splitInDigits(targetFraction.numerator);
+    this.denominatorDigitArray = splitInDigits(targetFraction.denominator);
 
     this.numberProgress = { visibleDigits: 0, separatorVisible: false };
     const target = this.variantInfo.target;
@@ -141,7 +142,7 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
     this.numberAnswer =
       target === 'decimal' || target === 'percentage'
         ? expectedNumberAnswer(
-            this.question.fraction,
+            this.question.targetFraction,
             target,
             maxDecimalDigits(target),
           )
@@ -354,7 +355,6 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
    * @returns Lit template for the representation.
    */
   private renderBarRepresentation(isTarget: boolean, fraction: Fraction) {
-    const displayedFraction = isTarget ? fraction.simplify() : fraction;
     const isAnswer = isTarget;
     const highesetDenominator = Math.max(...this.variantInfo.denominators);
     const minDigitsDenominator = numberDigitsInNumber(highesetDenominator);
@@ -368,7 +368,7 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
     /* When !isAnswer, activeField, and the visible digits attributes are
        ignored, we set them to 'none' or 0. */
     return html`<fraction-bar-widget
-      .fraction=${displayedFraction}
+      .fraction=${fraction}
       fillIn=${isAnswer ? 'both' : 'none'}
       activeField=${activeField}
       .visibleDigitsNumerator=${isAnswer ? this.visibleDigitsNumerator : 0}
@@ -460,7 +460,9 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
    * @returns Lit template for the question and numeric keyboard.
    */
   renderGameContent(): HTMLTemplateResult {
-    const fraction = this.question?.fraction ?? new Fraction(1, 2);
+    const sourceFraction = this.question.sourceFraction;
+    const targetFraction = this.question.targetFraction;
+
     const source = this.variantInfo.source;
     const target = this.variantInfo.target;
 
@@ -471,12 +473,12 @@ export class FractionRepresentationsGameApp extends TimeLimitedGame2 {
           <div class="representations">
             <div class="representation">
               <span>${this.sourceLabel(source)}</span>
-              ${this.renderRepresentation(source, fraction, false)}
+              ${this.renderRepresentation(source, sourceFraction, false)}
             </div>
             <span class="arrow" aria-hidden="true">&rarr;</span>
             <div class="representation">
               <span>${this.sourceLabel(target)}</span>
-              ${this.renderRepresentation(target, fraction, true)}
+              ${this.renderRepresentation(target, targetFraction, true)}
             </div>
           </div>
         </div>

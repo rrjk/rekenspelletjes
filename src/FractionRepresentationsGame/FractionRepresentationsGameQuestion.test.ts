@@ -16,13 +16,17 @@ test.each(Object.keys(fractionRepresentationsGameVariants))(
         variant,
         previousQuestion,
       );
-      expect(variant.denominators).toContain(question.fraction.denominator);
-      expect(question.fraction.numerator).toBeGreaterThan(0);
-      expect(question.fraction.numerator).toBeLessThan(
-        question.fraction.denominator,
+      expect(variant.denominators).toContain(
+        question.sourceFraction.denominator,
+      );
+      expect(question.sourceFraction.numerator).toBeGreaterThan(0);
+      expect(question.sourceFraction.numerator).toBeLessThan(
+        question.sourceFraction.denominator,
       );
       if (previousQuestion)
-        expect(question.fraction.equal(previousQuestion.fraction)).toBe(false);
+        expect(
+          question.sourceFraction.equal(previousQuestion.sourceFraction),
+        ).toBe(false);
       previousQuestion = question;
     }
   },
