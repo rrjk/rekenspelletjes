@@ -18,6 +18,7 @@ import { renderSplitBalloonGameHourglassGameIcon } from './SplitBalloonGame/Spli
 import { renderSumsWithSplitGameHourglassGameIcon } from './SumsWithSplitGame/SumsWithSplitGameHourglassGameIcon';
 import { renderTensSplitGameHourglassGameIcon } from './TensSplitGame/TensSplitGameHourglassGameIcon';
 
+import { renderFractionRepresentationsGameHourglassGameIcon } from './FractionRepresentationsGame/FractionRepresentationsGameHourglassGameIcon';
 import { GameCode } from './GameCodes';
 import {
   RenderGameIconFunction,
@@ -59,6 +60,7 @@ export const timeBasedGame: Record<GameCode, boolean> = {
   AE: true,
   AF: true,
   AG: true,
+  AH: true,
 };
 
 const iconFunctions: Record<GameCode, RenderGameIconFunction> = {
@@ -95,6 +97,7 @@ const iconFunctions: Record<GameCode, RenderGameIconFunction> = {
   AE: renderMixedSumsGameHourglassGameIcon,
   AF: renderMixedSumsGameHourglassGameIcon,
   AG: renderMixedSumsGameHourglassGameIcon,
+  AH: renderFractionRepresentationsGameHourglassGameIcon,
 };
 
 export function getIconRenderFunction(

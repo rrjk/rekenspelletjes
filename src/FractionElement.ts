@@ -12,18 +12,10 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import type { HTMLTemplateResult, SVGTemplateResult } from 'lit';
 import { HighlightType } from './DraggableElement';
-import { Fraction } from './Fraction';
+import { Fraction, convertFractionAttribute } from './Fraction';
 
 import type { FractionRepresentation } from './Fraction';
 import { getColorInfo } from './Colors';
-
-function convertFractionAttribute(value: string | null): Fraction {
-  if (value !== null) {
-    const parsedValue = JSON.parse(value) as Fraction;
-    return parsedValue;
-  }
-  return new Fraction(3, 4);
-}
 
 @customElement('fraction-element')
 export class FractionElement extends LitElement {
@@ -37,9 +29,9 @@ export class FractionElement extends LitElement {
   accessor representation: FractionRepresentation = 'fraction';
 
   private get barLength() {
-    if (this.fraction.numerator > 99 || this.fraction.denumerator > 99)
+    if (this.fraction.numerator > 99 || this.fraction.denominator > 99)
       return 85;
-    if (this.fraction.numerator > 9 || this.fraction.denumerator > 9) return 65;
+    if (this.fraction.numerator > 9 || this.fraction.denominator > 9) return 65;
     return 45;
   }
 
@@ -141,7 +133,7 @@ export class FractionElement extends LitElement {
           y2="0"
         />
         <text class="denumerator ${classMap(classes)}" x="0" y="20">
-          ${this.fraction.denumerator}
+          ${this.fraction.denominator}
         </text>
       </svg>
     `;
@@ -154,7 +146,7 @@ export class FractionElement extends LitElement {
       dropNoneFraction: this.highlightState === 'none',
     };
     const percentage =
-      (this.fraction.numerator / this.fraction.denumerator) * 100;
+      (this.fraction.numerator / this.fraction.denominator) * 100;
 
     const numberOfDecimals = Number.isInteger(percentage) ? 0 : 1;
 
@@ -174,7 +166,7 @@ export class FractionElement extends LitElement {
       dropNoneFraction: this.highlightState === 'none',
     };
     const fractionAsDecimal =
-      this.fraction.numerator / this.fraction.denumerator;
+      this.fraction.numerator / this.fraction.denominator;
 
     let numberOfDecimals = 3;
     if (Number.isInteger(fractionAsDecimal * 100)) numberOfDecimals = 2;
@@ -197,7 +189,7 @@ export class FractionElement extends LitElement {
     };
 
     const arc =
-      (this.fraction.numerator / this.fraction.denumerator) * 2 * Math.PI;
+      (this.fraction.numerator / this.fraction.denominator) * 2 * Math.PI;
     const largeArcFilled = arc > Math.PI ? 1 : 0;
     const largeArcNonFilled = arc > Math.PI ? 0 : 1;
 
@@ -207,7 +199,7 @@ export class FractionElement extends LitElement {
     }
     for (
       let i = this.fraction.numerator + 1;
-      i < this.fraction.denumerator;
+      i < this.fraction.denominator;
       i++
     ) {
       dividerLines.push(this.renderPieDivider(i));
@@ -232,7 +224,7 @@ export class FractionElement extends LitElement {
   }
 
   renderPieDivider(numerator: number): SVGTemplateResult {
-    const arc = (numerator / this.fraction.denumerator) * 2 * Math.PI;
+    const arc = (numerator / this.fraction.denominator) * 2 * Math.PI;
     return svg`<path d="M 0 0 L ${this.arcToXPosition(arc)} ${this.arcToYPosition(arc)}" stroke-dasharray="50,50" stroke-width="50"/>`;
   }
 

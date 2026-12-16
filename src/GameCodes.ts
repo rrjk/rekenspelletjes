@@ -63,6 +63,7 @@ export const gameCodes = [
     gameCode: 'AG',
     name: 'Gemengde sommen - antwoorden intypen - gebaseerd op SumType',
   },
+  { gameCode: 'AH', name: 'Breuken omzetten' },
 ] as const;
 
 // Derived from the array above — never edited by hand.

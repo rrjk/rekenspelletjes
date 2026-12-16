@@ -52,6 +52,7 @@ const baseURLs: Partial<Record<GameCode, URL>> = {
   AE: new URL('./GemengdeSommen.html', baseUrl),
   AF: new URL('./GemengdeSommen.html', baseUrl),
   AG: new URL('./GemengdeSommen.html', baseUrl),
+  AH: new URL('./BreukenOmzetten.html', baseUrl),
 };
 
 let newUrl = defaultUrl;
